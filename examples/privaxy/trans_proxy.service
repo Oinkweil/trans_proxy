@@ -1,1 +1,26 @@
 # trans_proxy in front of Privaxy (HTTP CONNECT upstream on 127.0.0.1:8100).
+# Generated originally by `trans_proxy ... --install`; kept here as a known-good copy.
+# Install: sudo cp trans_proxy.service /etc/systemd/system/ && sudo systemctl daemon-reload \
+#          && sudo systemctl enable --now trans_proxy
+# Change ens18 to the VM's LAN interface (`ip -br link`).
+[Unit]
+Description=Transparent proxy with upstream HTTP CONNECT and SOCKS5 support
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStartPre=/usr/local/bin/trans_proxy --setup-firewall --interface ens18 --upstream-proxy 127.0.0.1:8100
+ExecStart=/usr/local/bin/trans_proxy --upstream-proxy 127.0.0.1:8100 --interface ens18 --sni
+ExecStopPost=/usr/local/bin/trans_proxy --teardown-firewall
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+LimitNOFILE=65536
+ProtectSystem=false
+PrivateTmp=false
+AmbientCapabilities=CAP_NET_ADMIN CAP_NET_BIND_SERVICE
+
+[Install]
+WantedBy=multi-user.target
